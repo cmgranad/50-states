@@ -1,10 +1,8 @@
-# 50 States Study
+# Study Games
 
-Practice naming all 50 U.S. states, numbered to match the class worksheet.
+A small dashboard of study games, live at https://cmgranad.github.io/50-states/
 
-- **Practice** – instant, gentle feedback: right answers lock in green on the map, wrong ones say "try again." Hints anytime.
-- **Test** – like the real quiz: answers are checked only when you tap "I'm finished," then you get a friendly results card and can practice just the ones you missed.
-- Both work as **Drag & Drop** or **Fill In**, always with the word bank.
-- **Print** – a one-page blank worksheet (map, 50 lines, 3 questions, word bank) or an answer key.
+- **[50 States](states/)**: name every state on the map. Practice and Test, drag & drop or fill in, plus a printable worksheet.
+- **[Indigenous Peoples](indigenous/)**: Unit 2: Indigenous People of North America. Multiple choice, vocabulary, fill in the facts, study-guide short answers, a practice test, and a printable study sheet.
 
-Progress is saved in the browser.
+Progress is saved in the browser, and the dashboard shows it for each game.

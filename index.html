@@ -3,109 +3,134 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>50 States Study</title>
-<meta name="description" content="Practice naming all 50 U.S. states: drag and drop, fill in, and a printable blank worksheet.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>">
+<title>Study Games</title>
+<meta name="description" content="Study games for social studies: the 50 states and Indigenous peoples of North America.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+  :root {
+    --bg: #f5f1e8; --card: #fffdf8; --ink: #24262b; --muted: #676b73; --line: #e2dccf;
+    --blue: #2f6fde; --blue-soft: #e6eefc; --green: #2f7d62; --green-soft: #e2f1ea; --gold: #f4b740;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15181d; --card: #1f242b; --ink: #e8ecf1; --muted: #9aa5b1; --line: #333a44;
+      --blue: #6c9ef8; --blue-soft: #1e2a40; --green: #5fc39b; --green-soft: #1f3a2f; --gold: #f0c060;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Nunito", system-ui, -apple-system, sans-serif; line-height: 1.45; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.01em; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: 1.05rem; }
+  .total { margin: 18px 0 26px; display: inline-flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; font-weight: 800; }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .game { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+  .game:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #0000001a; }
+  .banner { padding: 22px 22px 18px; display: flex; gap: 14px; align-items: center; }
+  .states .banner { background: var(--blue-soft); }
+  .indig .banner { background: var(--green-soft); }
+  .emoji { font-size: 2.6rem; line-height: 1; }
+  .banner h2 { margin: 0; font-size: 1.35rem; }
+  .banner p { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: .95rem; }
+  .body { padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: var(--bg); border-radius: 14px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 1.3rem; }
+  .stat span { font-size: .78rem; font-weight: 800; color: var(--muted); }
+  .bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffd23f, #7fd39b); }
+  .note { margin: 0; color: var(--muted); font-weight: 700; font-size: .92rem; flex: 1; }
+  .go { align-self: flex-start; font-weight: 800; color: #fff; padding: 10px 18px; border-radius: 12px; }
+  .states .go { background: var(--blue); }
+  .indig .go { background: var(--green); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .go { color: #0c1218; } }
+  .foot { margin-top: 28px; color: var(--muted); font-size: .9rem; font-weight: 700; }
+</style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="title">
-      <h1>50 States Study</h1>
-      <p class="sub" id="countdown"></p>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button role="tab" data-phase="practice" aria-selected="true">Practice</button>
-      <button role="tab" data-phase="test" aria-selected="false">Test</button>
-      <button role="tab" data-phase="print" aria-selected="false">Print</button>
-    </nav>
-  </header>
+<div class="wrap">
+  <h1>Study Games 📚</h1>
+  <p class="sub" id="hello">Pick a game and let's learn something!</p>
+  <div class="total" id="total"></div>
 
-  <div class="subbar" id="subbar">
-    <div class="seg" role="group" aria-label="Answer style">
-      <button data-kind="drag" aria-selected="true">Drag &amp; Drop</button>
-      <button data-kind="fill" aria-selected="false">Fill In</button>
-    </div>
-    <p class="note" id="phaseNote"></p>
+  <div class="games">
+    <a class="game states" href="states/">
+      <div class="banner">
+        <div class="emoji">🗺️</div>
+        <div><h2>50 States</h2><p>Name every state on the map</p></div>
+      </div>
+      <div class="body">
+        <div class="stats">
+          <div class="stat"><b id="sBest">—</b><span>best test</span></div>
+          <div class="stat"><b id="sTests">0</b><span>tests taken</span></div>
+          <div class="stat"><b id="sPractice">0</b><span>practiced</span></div>
+        </div>
+        <div class="bar"><span id="sBar" style="width:0"></span></div>
+        <p class="note" id="sNote">Drag &amp; drop or fill in, practice or test, plus a printable worksheet.</p>
+        <span class="go">Play →</span>
+      </div>
+    </a>
+
+    <a class="game indig" href="indigenous/">
+      <div class="banner">
+        <div class="emoji">🛶</div>
+        <div><h2>Indigenous Peoples</h2><p>Unit 2: Indigenous People of North America</p></div>
+      </div>
+      <div class="body">
+        <div class="stats">
+          <div class="stat"><b id="iBest">—</b><span>best test</span></div>
+          <div class="stat"><b id="iStars">0</b><span>stars</span></div>
+          <div class="stat"><b id="iLearned">0</b><span>learned</span></div>
+        </div>
+        <div class="bar"><span id="iBar" style="width:0"></span></div>
+        <p class="note" id="iNote">Multiple choice, vocabulary, fill in the facts and the study guide.</p>
+        <span class="go">Play →</span>
+      </div>
+    </a>
   </div>
 
-  <!-- PRACTICE (drag + fill share this layout) -->
-  <main id="practice">
-    <section class="left">
-      <div class="card map-card">
-        <div id="map"></div>
-        <p class="hint" id="mapHint">Tip: tap a state on the map to jump to its number.</p>
-      </div>
-      <div class="card bank-card">
-        <div class="bank-head">
-          <h2>Word Bank</h2>
-          <span class="hint" id="bankHint"></span>
-        </div>
-        <div id="bank" class="bank"></div>
-      </div>
-    </section>
-
-    <section class="right">
-      <div class="card">
-        <div class="toolbar">
-          <div class="progress">
-            <div class="score" id="score"></div>
-            <div class="bar"><span id="bar"></span></div>
-            <div class="msg" id="scoreMsg"></div>
-          </div>
-          <div class="btns">
-            <button class="btn primary" id="hintBtn" data-for="practice">💡 Hint</button>
-            <button class="btn" id="revealBtn" data-for="practice">Show all answers</button>
-            <button class="btn" id="resetBtn" data-for="practice">Start over</button>
-            <button class="btn primary" id="finishBtn" data-for="test-open">I'm finished ✓</button>
-            <button class="btn primary" id="resultsBtn" data-for="test-done">See my results</button>
-            <button class="btn" id="newTestBtn" data-for="test">New test</button>
-          </div>
-        </div>
-        <ol id="slots" class="slots"></ol>
-      </div>
-      <div class="card">
-        <h2>Questions</h2>
-        <ol class="questions" id="questions"></ol>
-      </div>
-    </section>
-  </main>
-
-  <!-- PRINT PREVIEW / CONTROLS -->
-  <main id="printPanel" hidden>
-    <div class="card print-controls">
-      <h2>Print a worksheet</h2>
-      <p>Prints one page: the numbered map, 50 blank lines, the 3 questions, and the word bank — ready to fill in by hand.</p>
-      <div class="btns">
-        <button class="btn primary" id="printBlank">Print blank worksheet</button>
-        <button class="btn" id="printKey">Print answer key</button>
-      </div>
-    </div>
-    <div class="paper-wrap"><div id="sheet" class="sheet"></div></div>
-  </main>
+  <p class="foot">Your progress is saved on this device.</p>
 </div>
 
-<div id="ghost" class="chip ghost" hidden></div>
+<script>
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const $ = id => document.getElementById(id);
 
-<dialog id="results" class="results">
-  <div class="res-stars" id="resStars"></div>
-  <h2 id="resTitle"></h2>
-  <p class="res-msg" id="resMsg"></p>
-  <p class="res-small" id="resBonus"></p>
-  <p class="res-small" id="resHistory"></p>
-  <h3 id="resPracticeHead">States to practice next</h3>
-  <div class="res-list" id="resList"></div>
-  <div class="btns res-btns">
-    <button class="btn primary" id="practiceMisses">Practice these</button>
-    <button class="btn" id="closeResults">Look over my test</button>
-  </div>
-</dialog>
+  // 50 States
+  const sHist = get("states50:history", []);
+  const sAns = get("states50:answers", { practice: { drag: {}, fill: {} } });
+  const sPracticed = Math.max(Object.keys(sAns.practice?.drag || {}).length, Object.keys(sAns.practice?.fill || {}).length);
+  const sBest = sHist.length ? Math.max(...sHist.map(h => h.s)) : null;
+  $("sBest").textContent = sBest == null ? "—" : `${sBest}/50`;
+  $("sTests").textContent = sHist.length;
+  $("sPractice").textContent = sPracticed;
+  $("sBar").style.width = ((sBest ?? sPracticed) / 50) * 100 + "%";
+  if (sBest === 50) $("sNote").textContent = "You've aced all 50 states! 🌟";
+  else if (sBest != null) $("sNote").textContent = `Your best is ${sBest} of 50 — nice work! Try for a new best.`;
 
-<script src="states.js"></script>
-<script src="app.js"></script>
+  // Indigenous Peoples (36 + 20 + 20 + 19 questions)
+  const TOTAL_I = 95;
+  const iHist = get("indig:history", []);
+  const iStars = get("indig:stars", 0);
+  const iLearned = get("indig:mastered", []).length;
+  const iBest = iHist.length ? Math.max(...iHist.map(h => h.s)) : null;
+  $("iBest").textContent = iBest == null ? "—" : `${iBest}/20`;
+  $("iStars").textContent = "⭐ " + iStars;
+  $("iLearned").textContent = `${iLearned}/${TOTAL_I}`;
+  $("iBar").style.width = (iLearned / TOTAL_I) * 100 + "%";
+  if (iLearned === TOTAL_I) $("iNote").textContent = "You've learned every question! 🌟";
+  else if (iLearned) $("iNote").textContent = `${iLearned} learned so far — keep it going!`;
+
+  const anything = sHist.length || sPracticed || iStars || iLearned;
+  $("total").textContent = anything ? (iStars ? `⭐ ${iStars} stars earned — keep going!` : "Nice work so far — keep going!") : "👋 Welcome! Start with any game.";
+  if (anything) $("hello").textContent = "Welcome back! Ready to practice?";
+</script>
 </body>
 </html>

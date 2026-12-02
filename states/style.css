@@ -237,3 +237,7 @@ path.st.pop { fill: var(--right) !important; }
 .results h3 { font-size: 1rem; margin: 16px 0 8px; }
 .res-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-height: 30vh; overflow: auto; }
 .res-btns { justify-content: center; margin-top: 18px; }
+
+.home { display: inline-block; font-weight: 800; font-size: .9rem; color: var(--muted); text-decoration: none; margin-bottom: 2px; }
+.home:hover { color: var(--accent); }
+@media print { .home { display: none; } }
