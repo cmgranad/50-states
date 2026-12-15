@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Study Games</title>
-<meta name="description" content="Study games for social studies: the 50 states and Indigenous peoples of North America.">
+<meta name="description" content="Study games: science vocab, division, the 50 states, and Indigenous peoples of North America.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,12 +13,14 @@
   :root {
     --bg: #f5f1e8; --card: #fffdf8; --ink: #24262b; --muted: #676b73; --line: #e2dccf;
     --blue: #2f6fde; --blue-soft: #e6eefc; --green: #2f7d62; --green-soft: #e2f1ea; --gold: #f4b740;
+    --purple: #5b4fd1; --purple-soft: #e9e6fb; --orange: #d0622a; --orange-soft: #fbe9de;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #15181d; --card: #1f242b; --ink: #e8ecf1; --muted: #9aa5b1; --line: #333a44;
       --blue: #6c9ef8; --blue-soft: #1e2a40; --green: #5fc39b; --green-soft: #1f3a2f; --gold: #f0c060;
+      --purple: #a59cf5; --purple-soft: #2c2850; --orange: #f29a62; --orange-soft: #43281a;
       color-scheme: dark;
     }
   }
@@ -51,6 +53,11 @@
   .states .go { background: var(--blue); }
   .indig .go { background: var(--green); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .go { color: #0c1218; } }
+  .sci .banner { background: var(--purple-soft); }
+  .math .banner { background: var(--orange-soft); }
+  .sci .go { background: var(--purple); }
+  .math .go { background: var(--orange); }
+  .due { display: inline-block; margin-top: 6px; background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: .78rem; font-weight: 800; }
   .foot { margin-top: 28px; color: var(--muted); font-size: .9rem; font-weight: 700; }
 </style>
 </head>
@@ -60,77 +67,63 @@
   <p class="sub" id="hello">Pick a game and let's learn something!</p>
   <div class="total" id="total"></div>
 
-  <div class="games">
-    <a class="game states" href="states/">
-      <div class="banner">
-        <div class="emoji">🗺️</div>
-        <div><h2>50 States</h2><p>Name every state on the map</p></div>
-      </div>
-      <div class="body">
-        <div class="stats">
-          <div class="stat"><b id="sBest">—</b><span>best test</span></div>
-          <div class="stat"><b id="sTests">0</b><span>tests taken</span></div>
-          <div class="stat"><b id="sPractice">0</b><span>practiced</span></div>
-        </div>
-        <div class="bar"><span id="sBar" style="width:0"></span></div>
-        <p class="note" id="sNote">Drag &amp; drop or fill in, practice or test, plus a printable worksheet.</p>
-        <span class="go">Play →</span>
-      </div>
-    </a>
-
-    <a class="game indig" href="indigenous/">
-      <div class="banner">
-        <div class="emoji">🛶</div>
-        <div><h2>Indigenous Peoples</h2><p>Unit 2: Indigenous People of North America</p></div>
-      </div>
-      <div class="body">
-        <div class="stats">
-          <div class="stat"><b id="iBest">—</b><span>best test</span></div>
-          <div class="stat"><b id="iStars">0</b><span>stars</span></div>
-          <div class="stat"><b id="iLearned">0</b><span>learned</span></div>
-        </div>
-        <div class="bar"><span id="iBar" style="width:0"></span></div>
-        <p class="note" id="iNote">Multiple choice, vocabulary, fill in the facts and the study guide.</p>
-        <span class="go">Play →</span>
-      </div>
-    </a>
-  </div>
+  <div class="games" id="games"></div>
 
   <p class="foot">Your progress is saved on this device.</p>
 </div>
 
 <script>
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const $ = id => document.getElementById(id);
+  const best = h => h.length ? Math.max(...h.map(x => x.s)) : null;
+  const daysUntil = iso => {
+    const [y, m, d] = iso.split("-").map(Number), now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((new Date(y, m - 1, d) - now) / 864e5);
+  };
 
-  // 50 States
+  // 50 States keeps its own format; the other games share the quiz engine's keys.
   const sHist = get("states50:history", []);
   const sAns = get("states50:answers", { practice: { drag: {}, fill: {} } });
   const sPracticed = Math.max(Object.keys(sAns.practice?.drag || {}).length, Object.keys(sAns.practice?.fill || {}).length);
-  const sBest = sHist.length ? Math.max(...sHist.map(h => h.s)) : null;
-  $("sBest").textContent = sBest == null ? "—" : `${sBest}/50`;
-  $("sTests").textContent = sHist.length;
-  $("sPractice").textContent = sPracticed;
-  $("sBar").style.width = ((sBest ?? sPracticed) / 50) * 100 + "%";
-  if (sBest === 50) $("sNote").textContent = "You've aced all 50 states! 🌟";
-  else if (sBest != null) $("sNote").textContent = `Your best is ${sBest} of 50 — nice work! Try for a new best.`;
+  const engine = (key, testSize) => {
+    const h = get(key + ":history", []);
+    return { hist: h, best: best(h), stars: get(key + ":stars", 0), learned: get(key + ":mastered", []).length, solved: get(key + ":solved", 0), testSize };
+  };
+  const indig = engine("indig", 20), sci = engine("sci", 15), math = engine("math", 8);
 
-  // Indigenous Peoples (36 + 20 + 20 + 19 questions)
-  const TOTAL_I = 95;
-  const iHist = get("indig:history", []);
-  const iStars = get("indig:stars", 0);
-  const iLearned = get("indig:mastered", []).length;
-  const iBest = iHist.length ? Math.max(...iHist.map(h => h.s)) : null;
-  $("iBest").textContent = iBest == null ? "—" : `${iBest}/20`;
-  $("iStars").textContent = "⭐ " + iStars;
-  $("iLearned").textContent = `${iLearned}/${TOTAL_I}`;
-  $("iBar").style.width = (iLearned / TOTAL_I) * 100 + "%";
-  if (iLearned === TOTAL_I) $("iNote").textContent = "You've learned every question! 🌟";
-  else if (iLearned) $("iNote").textContent = `${iLearned} learned so far — keep it going!`;
+  const GAMES = [
+    { cls: "sci", href: "science/", emoji: "🔭", name: "Science Vocab #3", tag: "Altitude, latitude, sextant & more", quiz: "2026-12-16",
+      stats: [[sci.best == null ? "—" : `${sci.best}/15`, "best test"], ["⭐ " + sci.stars, "stars"], [`${sci.learned}/66`, "learned"]],
+      pct: sci.learned / 66, note: sci.learned ? `${sci.learned} learned so far — keep it going!` : "Multiple choice practice, spelling, and writing sentences." },
+    { cls: "math", href: "math/", emoji: "➗", name: "Math: Dividing", tag: "Chapter 6: Divide Whole Numbers",
+      stats: [[math.best == null ? "—" : `${math.best}/8`, "best test"], ["⭐ " + math.stars, "stars"], [math.solved, "solved"]],
+      pct: math.best == null ? 0 : math.best / 8, note: math.solved ? `${math.solved} problems solved — awesome!` : "New division problems every round, with the steps shown." },
+    { cls: "states", href: "states/", emoji: "🗺️", name: "50 States", tag: "Name every state on the map",
+      stats: [[sHist.length ? `${best(sHist)}/50` : "—", "best test"], [sHist.length, "tests taken"], [sPracticed, "practiced"]],
+      pct: (best(sHist) ?? sPracticed) / 50, note: best(sHist) === 50 ? "You've aced all 50 states! 🌟" : best(sHist) != null ? `Your best is ${best(sHist)} of 50. Try for a new best!` : "Drag & drop or fill in, practice or test, plus a printable worksheet." },
+    { cls: "indig", href: "indigenous/", emoji: "🛶", name: "Indigenous Peoples", tag: "Unit 2: Indigenous People of North America",
+      stats: [[indig.best == null ? "—" : `${indig.best}/20`, "best test"], ["⭐ " + indig.stars, "stars"], [`${indig.learned}/95`, "learned"]],
+      pct: indig.learned / 95, note: indig.learned ? `${indig.learned} learned so far — keep it going!` : "Multiple choice, vocabulary, fill in the facts and the study guide." },
+  ];
 
-  const anything = sHist.length || sPracticed || iStars || iLearned;
-  $("total").textContent = anything ? (iStars ? `⭐ ${iStars} stars earned — keep going!` : "Nice work so far — keep going!") : "👋 Welcome! Start with any game.";
-  if (anything) $("hello").textContent = "Welcome back! Ready to practice?";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("games").innerHTML = GAMES.map(g => {
+    const days = g.quiz ? daysUntil(g.quiz) : null;
+    const due = days == null || days < 0 ? "" : `<span class="due">${days === 0 ? "Quiz today! 🍀" : days === 1 ? "Quiz tomorrow!" : `Quiz in ${days} days`}</span>`;
+    return `<a class="game ${g.cls}" href="${g.href}">
+      <div class="banner"><div class="emoji">${g.emoji}</div><div><h2>${esc(g.name)}</h2><p>${esc(g.tag)}</p>${due}</div></div>
+      <div class="body">
+        <div class="stats">${g.stats.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>
+        <div class="bar"><span style="width:${Math.min(100, g.pct * 100)}%"></span></div>
+        <p class="note">${esc(g.note)}</p>
+        <span class="go">Play →</span>
+      </div></a>`;
+  }).join("");
+
+  const stars = indig.stars + sci.stars + math.stars;
+  const anything = stars || sHist.length || sPracticed || indig.learned || sci.learned || math.solved;
+  document.getElementById("total").textContent = anything ? (stars ? `⭐ ${stars} stars earned in all — keep going!` : "Nice work so far — keep going!") : "👋 Welcome! Start with any game.";
+  if (anything) document.getElementById("hello").textContent = "Welcome back! Ready to practice?";
 </script>
 </body>
 </html>

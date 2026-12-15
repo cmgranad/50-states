@@ -247,3 +247,51 @@ const STUDY = [
             { label: "Like lacrosse", keys: ["lacrosse", "ball", "stick", "net"] }],
     look: P22 },
 ];
+
+/* ---------------- game setup for the shared quiz engine ---------------- */
+const by = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base" });
+window.GAME = {
+  key: "indig",
+  decks: [
+    { id: "mc", name: "Multiple Choice", icon: "🔘", desc: "Pick the right answer: page 24 plus facts from the reading.",
+      items: MC.map(m => ({ ...m, type: "mc" })) },
+    { id: "vocab", name: "Vocabulary", icon: "📚", desc: "Read the meaning, type the word. The word bank is right there.",
+      items: VOCAB.map(v => ({ id: v.id, type: "fill", kind: "Vocabulary", ask: "Which word means…", prompt: v.def, a: v.word,
+        alts: { Teepee: ["tepee", "tipi"], Elder: ["elders"], Legends: ["legend"] }[v.word], bank: "vocab",
+        why: `${v.word}: ${v.def}`, look: VOCAB_PG })) },
+    { id: "fact", name: "Fill in the Facts", icon: "✏️", desc: "Finish sentences from the reading, with a word bank.",
+      items: FACTS.map(f => ({ ...f, type: "fill", bank: "facts" })) },
+    { id: "study", name: "Study Guide", icon: "📝", desc: "Answer in your own words, then check for the big ideas.",
+      items: STUDY.map(s => ({ ...s, type: "study" })) },
+  ],
+  banks: {
+    vocab: VOCAB.map(v => v.word).sort(by),
+    facts: [...new Map(FACTS.map(f => [f.a.toLowerCase(), f.a])).values()].sort(by),
+  },
+  test: { counts: { mc: 10, vocab: 5, fact: 5 }, shuffle: false,
+    intro: "Multiple choice, vocabulary and fill in the blank. It's open book, so you can use the 📖 tips to look things up.",
+    tip: "Tip: the Study Guide questions are in Practice. Try those too!" },
+  sheetLead: "Every answer in one place. Read it over, or print it out.",
+  sheet(view, el) {
+    const sg = el("section", { class: "card sheet" }, view);
+    el("h2", { text: "Study Guide answers" }, sg);
+    STUDY.forEach(s => {
+      const b = el("div", { class: "sheet-q" }, sg);
+      el("div", { class: "sheet-num", text: s.num }, b);
+      el("p", { class: "sheet-ask", text: s.q }, b);
+      el("p", { text: s.answer }, b);
+    });
+    const vc = el("section", { class: "card sheet" }, view);
+    el("h2", { text: "Vocabulary" }, vc);
+    const dl = el("dl", { class: "vocab" }, vc);
+    [...VOCAB].sort((a, b) => by(a.word, b.word)).forEach(v => { el("dt", { text: v.word }, dl); el("dd", { text: v.def }, dl); });
+    const fc = el("section", { class: "card sheet" }, view);
+    el("h2", { text: "Key facts" }, fc);
+    const ul = el("ul", { class: "facts" }, fc);
+    FACTS.forEach(f => { const li = el("li", {}, ul); li.append(f.before + " "); el("b", { text: f.a }, li); li.append(" " + f.after); });
+    const mc = el("section", { class: "card sheet" }, view);
+    el("h2", { text: "Multiple choice answers" }, mc);
+    const ol = el("ol", { class: "facts" }, mc);
+    MC.forEach(m => { const li = el("li", {}, ol); li.append(m.q + " "); el("b", { text: m.opts[m.a] }, li); });
+  },
+};

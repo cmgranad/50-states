@@ -79,8 +79,8 @@ h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.01em; }
 .streak { font-weight: 800; color: var(--warn); }
 .river { position: relative; height: 30px; background: color-mix(in srgb, var(--water) 30%, transparent); border-radius: 999px; margin: 4px 0 16px; }
 .river .water { position: absolute; inset: 0 auto 0 0; background: var(--water); border-radius: 999px; transition: width .5s ease; }
-.river .canoe { position: absolute; top: 50%; transform: translateY(-55%) scaleX(-1); font-size: 24px; transition: left .5s ease; }
-.river .camp { position: absolute; right: 6px; top: 50%; transform: translateY(-55%); font-size: 20px; }
+.river .traveler { position: absolute; top: 50%; transform: translateY(-55%); font-size: 24px; transition: left .5s ease; }
+.river .goal { position: absolute; right: 6px; top: 50%; transform: translateY(-55%); font-size: 20px; }
 
 .qcard { padding: 24px; }
 .qkind { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 6px; }
@@ -184,3 +184,34 @@ textarea:focus { border-color: var(--accent); }
 .home { display: inline-block; font-weight: 800; font-size: .9rem; color: var(--muted); text-decoration: none; margin-bottom: 2px; }
 .home:hover { color: var(--accent); }
 @media print { .home { display: none; } }
+
+/* ---------- shared additions ---------- */
+.center-text { text-align: center; margin-top: 16px; }
+.prompt.big-math { font-size: 2.1rem; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.hint-line { margin: 8px 0 0; color: var(--muted); font-size: .9rem; font-weight: 700; }
+.r-btn { font-size: 1.1rem; min-width: 48px; }
+.steps { margin-top: 8px; }
+.steps summary { cursor: pointer; font-weight: 800; }
+.steps ol { margin: 6px 0 0; padding-left: 1.4em; font-variant-numeric: tabular-nums; }
+.steps li { margin: 3px 0; }
+
+/* themes: set a class on <body> */
+.theme-science {
+  --bg: #f1f0f8; --card: #fdfcff; --line: #dcd9ec; --accent: #5b4fd1; --accent-soft: #e9e6fb;
+  --chip: #ebe8fb; --chip-ink: #3f35a3; --water: #b7aef0;
+}
+.theme-math {
+  --bg: #f7f1ea; --card: #fffcf8; --line: #eadccb; --accent: #d0622a; --accent-soft: #fbe9de;
+  --chip: #fbeadf; --chip-ink: #9a4415; --water: #f3b98f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-science {
+    --bg: #16151f; --card: #201f2d; --line: #353348; --accent: #a59cf5; --accent-soft: #2c2850;
+    --chip: #2c2850; --chip-ink: #d5d0ff; --water: #4a4390;
+  }
+  :root:not([data-theme="light"]) .theme-math {
+    --bg: #1c1712; --card: #27201a; --line: #3d332a; --accent: #f29a62; --accent-soft: #43281a;
+    --chip: #43281a; --chip-ink: #ffd5bb; --water: #8a4a24;
+  }
+}
+.river .traveler.flip { transform: translateY(-55%) scaleX(-1); }
