@@ -68,6 +68,7 @@ const SPELL = TERMS.map((t, i) => ({ id: "spell" + i, type: "fill", kind: "Spell
 
 window.GAME = {
   key: "sci",
+  firstTab: "picture",
   quizDate: "2026-12-16",
   traveler: "🚀", flipTraveler: false, goal: "🌟",
   lead: "The quiz is multiple choice: match each word to its meaning. Start with the first two decks!",

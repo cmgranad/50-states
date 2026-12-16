@@ -13,7 +13,7 @@
     get(k, d) { try { return JSON.parse(localStorage.getItem(G.key + ":" + k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(G.key + ":" + k, JSON.stringify(v)); } catch {} },
   };
-  let tab = store.get("tab", "practice");
+  let tab = store.get("tab", G.firstTab || "practice");
   let mastered = new Set(store.get("mastered", []));
   let stars = store.get("stars", 0);
   let solved = store.get("solved", 0);     // generated problems answered right
@@ -183,6 +183,7 @@
     view.innerHTML = "";
     if (tab === "practice") session ? renderSession() : renderDecks();
     else if (tab === "test") renderTest();
+    else if (G.tabs && G.tabs[tab]) G.tabs[tab](view, { el, treasure, addStar });
     else renderSheet();
   }
   document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {

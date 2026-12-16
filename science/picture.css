@@ -1,0 +1,38 @@
+/* Picture It */
+.pic-bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 10px; }
+.pic-bank { margin-bottom: 8px; }
+.pic-bank .chip { font-size: .95rem; padding: 7px 13px; }
+.pic-bank .chip.sel { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.pic-bank .chip.used { opacity: .35; text-decoration: line-through; cursor: default; }
+.pic-bank .chip:disabled:hover { background: var(--chip); color: var(--chip-ink); }
+.pic-info { min-height: 3.2em; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 2px solid var(--line); line-height: 1.4; }
+.pic-info.ask { border-color: var(--accent); }
+.pic-info.good { border-color: var(--good); background: var(--good-bg); }
+.pic-info.calm { border-color: #e0a63a; background: color-mix(in srgb, #f0c060 18%, var(--card)); }
+.pic-info .muted { color: var(--muted); }
+.pic-stage { padding: 10px; }
+.pic-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.pic-svg .pic-small { font: 700 14px Nunito, system-ui, sans-serif; }
+.pic-svg .pic-label { font: 800 20px Nunito, system-ui, sans-serif; }
+.pc-card { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.pc-ink { fill: var(--ink); }
+.pc-ink-stroke { stroke: var(--ink); }
+.spot { cursor: pointer; outline: none; }
+.spot circle { fill: #5b4fd1; stroke: #fff; stroke-width: 3; transition: transform .15s; }
+.spot text { font: 800 16px Nunito, system-ui, sans-serif; fill: #fff; pointer-events: none; }
+.spot:hover circle, .spot:focus-visible circle { transform: scale(1.15); }
+.spot.pending circle { fill: #f59e3a; animation: picPulse 1s ease-in-out infinite; }
+.spot.filled rect { fill: #2e9e6a; stroke: #fff; stroke-width: 2.5; }
+.spot.filled text { font-size: 15px; }
+.spot.filled { animation: picPop .35s cubic-bezier(.2, 1.4, .4, 1); transform-box: fill-box; }
+.spot.peek rect { fill: #5b4fd1; }
+.spot.shake { animation: picShake .4s; }
+.gear .spin { animation: picSpin 6s linear infinite; }
+.gear.ccw .spin { animation-direction: reverse; animation-duration: 4.2s; }
+.gear.ccw2 .spin { animation-direction: reverse; animation-duration: 5s; }
+@keyframes picSpin { to { transform: rotate(360deg); } }
+@keyframes picPulse { 50% { transform: scale(1.2); } }
+@keyframes picPop { from { opacity: 0; } }
+@keyframes picShake { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+@media (prefers-reduced-motion: reduce) { .gear .spin, .spot.pending circle, .spot.filled, .spot.shake { animation: none; } }
+@media (max-width: 560px) { .tabs button { padding-inline: 10px; } }
