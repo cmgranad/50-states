@@ -106,6 +106,65 @@
     s.classList.remove("bump"); void s.offsetWidth; s.classList.add("bump");
   }
 
+  /* ---------------- treasure moments ---------------- */
+  // A chest pops open to celebrate milestones: every quarter of a test, finishing it, and streaks in practice.
+  const LOOT = [
+    { icon: "💚", title: "You found a green gem!", msg: "Great start, adventurer! Keep exploring." },
+    { icon: "💎", title: "You found a blue gem!", msg: "Halfway through the quest!" },
+    { icon: "❤️", title: "You found an extra heart!", msg: "Almost there. You've got this!" },
+  ];
+  let soundOn = store.get("sound", true);
+  function chime(big) {
+    if (!soundOn) return;
+    try {
+      const ac = chime.ac || (chime.ac = new (window.AudioContext || window.webkitAudioContext)());
+      const notes = big ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [587.33, 739.99, 880, 1174.66];
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + 0.05 + i * 0.12;
+        const last = i === notes.length - 1;
+        o.type = "square"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (last ? 0.7 : 0.2));
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.8);
+      });
+    } catch {}
+  }
+  function treasure(loot, big) {
+    document.querySelector(".treasure")?.remove();
+    const ov = el("div", { class: "treasure" + (big ? " big" : ""), role: "dialog", "aria-label": loot.title }, document.body);
+    const box = el("div", { class: "treasure-box" }, ov);
+    const chest = el("div", { class: "chest", "aria-hidden": "true" }, box);
+    el("div", { class: "rays" }, chest);
+    el("div", { class: "base" }, chest);
+    el("div", { class: "lid" }, chest);
+    el("div", { class: "loot", text: loot.icon }, chest);
+    for (let i = 0; i < 6; i++) el("span", { class: "spark s" + i, text: "✦" }, chest);
+    el("h3", { text: loot.title }, box);
+    el("p", { text: loot.msg }, box);
+    const row = el("div", { class: "btns center" }, box);
+    const go = el("button", { class: "btn primary", text: "Continue →", onclick: close }, row);
+    const snd = el("button", { class: "btn ghost", text: soundOn ? "🔊" : "🔇", "aria-label": "Sound on or off", onclick: () => {
+      soundOn = !soundOn; store.set("sound", soundOn); snd.textContent = soundOn ? "🔊" : "🔇"; if (soundOn) chime(false);
+    } }, row);
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    const keys = e => { if (["Enter", "Escape", " "].includes(e.key) && e.target !== snd) { e.preventDefault(); e.stopPropagation(); close(); } };
+    document.addEventListener("keydown", keys, true);
+    function close() { document.removeEventListener("keydown", keys, true); ov.remove(); }
+    go.focus({ preventScroll: true });
+    chime(big);
+  }
+  // Test milestones: a quarter, half and three quarters of the questions answered.
+  function checkLoot() {
+    if (!test || test.done) return;
+    const n = test.items.length, answered = test.items.filter((_, i) => filled(i)).length;
+    test.loot = test.loot || [];
+    const earned = [1, 2, 3].map(k => Math.max(1, Math.round((n * k) / 4)) - 1).map((need, k) => answered > need ? k : -1).filter(k => k >= 0 && !test.loot.includes(k));
+    if (!earned.length) return;
+    test.loot.push(...earned); saveAll();
+    treasure(LOOT[earned[earned.length - 1]]);
+  }
+
   /* ---------------- shell ---------------- */
   function countdown() {
     const c = $("#countdown");
@@ -199,6 +258,8 @@
       if (first) { s.firstTry++; s.earned++; addStar(); }
       if (it.id) mastered.add(it.id); else solved++;
       saveAll();
+      if (s.streak === 5) setTimeout(() => treasure({ icon: "🪙", title: "5 in a row! You found a gold coin!", msg: "You're on a roll, adventurer!" }), 450);
+      if (s.streak === 10) setTimeout(() => treasure({ icon: "👑", title: "10 in a row! You found a crown!", msg: "Legendary! Keep that streak going!" }, true), 450);
     } else s.streak = 0;
     view.innerHTML = ""; renderSession();
   }
@@ -384,7 +445,7 @@
     const answered = test.items.filter((_, i) => filled(i)).length;
     const top = el("div", { class: "session-top" }, view);
     el("div", { class: "session-name", text: `Question ${test.i + 1} of ${n}` }, top);
-    el("div", { class: "muted small", text: `${answered} answered` }, top);
+    el("div", { class: "muted small", text: `${(test.loot || []).map(k => LOOT[k].icon).join(" ")}${test.loot?.length ? "  ·  " : ""}${answered} answered` }, top);
     river(view, answered, n);
     const dots = el("div", { class: "dots", "aria-label": "Jump to a question" }, view);
     test.items.forEach((_, i) => el("button", { class: "dot" + (filled(i) ? " has" : "") + (i === test.i ? " here" : ""), text: i + 1, "aria-label": `Question ${i + 1}`, onclick: () => goTest(i) }, dots));
@@ -405,7 +466,7 @@
     if (test.i < n - 1) el("button", { class: "btn primary", text: "Next →", onclick: () => goTest(test.i + 1) }, nav);
     else el("button", { class: "btn primary", text: "I'm finished ✓", onclick: finishTest }, nav);
   }
-  function goTest(i) { test.i = i; saveAll(); view.innerHTML = ""; renderTest(); window.scrollTo({ top: 0 }); }
+  function goTest(i) { test.i = i; saveAll(); view.innerHTML = ""; checkLoot(); renderTest(); window.scrollTo({ top: 0 }); }
 
   function renderTestStart() {
     const n = Object.values(G.test.counts).reduce((a, b) => a + b, 0);
@@ -433,6 +494,7 @@
     history = history.slice(-30);
     addStar(score);
     saveAll(); render(); window.scrollTo(0, 0);
+    treasure({ icon: "🏆", title: "Quest complete!", msg: `You finished all ${test.items.length} questions. Let's open the treasure and see how you did!` }, true);
   }
 
   function renderTestResults() {
@@ -447,6 +509,7 @@
     if (!note && test.prevBest != null) note = `Your best so far: ${Math.max(score, test.prevBest)} of ${n}.`;
     if (note) el("p", { class: "muted", text: note }, card);
     el("p", { class: "muted", text: `You earned ${score} ⭐ for the right answers.` }, card);
+    el("p", { class: "loot-row", text: "Treasure found: " + [...(test.loot || []).map(k => LOOT[k].icon), "🏆"].join(" ") }, card);
     const misses = test.items.filter((it, i) => !isRight(grade(it, testAnswer(i))));
     const btns = el("div", { class: "btns center" }, card);
     if (misses.length) el("button", { class: "btn primary", text: `Practice the ${misses.length} to review`, onclick: () => startSession("Test review", shuffle(misses)) }, btns);

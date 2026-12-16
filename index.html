@@ -87,14 +87,14 @@
   const sPracticed = Math.max(Object.keys(sAns.practice?.drag || {}).length, Object.keys(sAns.practice?.fill || {}).length);
   const engine = (key, testSize) => {
     const h = get(key + ":history", []);
-    return { hist: h, best: best(h), stars: get(key + ":stars", 0), learned: get(key + ":mastered", []).length, solved: get(key + ":solved", 0), testSize };
+    return { hist: h, best: best(h), stars: get(key + ":stars", 0), learned: get(key + ":mastered", []).filter(id => !/^(sent|write)/.test(id)).length, solved: get(key + ":solved", 0), testSize };
   };
   const indig = engine("indig", 20), sci = engine("sci", 15), math = engine("math", 8);
 
   const GAMES = [
     { cls: "sci", href: "science/", emoji: "🔭", name: "Science Vocab #3", tag: "Altitude, latitude, sextant & more", quiz: "2026-12-16",
-      stats: [[sci.best == null ? "—" : `${sci.best}/15`, "best test"], ["⭐ " + sci.stars, "stars"], [`${sci.learned}/66`, "learned"]],
-      pct: sci.learned / 66, note: sci.learned ? `${sci.learned} learned so far — keep it going!` : "Multiple choice practice, spelling, and writing sentences." },
+      stats: [[sci.best == null ? "—" : `${sci.best}/15`, "best test"], ["⭐ " + sci.stars, "stars"], [`${sci.learned}/33`, "learned"]],
+      pct: sci.learned / 33, note: sci.learned ? `${sci.learned} learned so far — keep it going!` : "Match each word to its meaning, plus spelling practice." },
     { cls: "math", href: "math/", emoji: "➗", name: "Math: Dividing", tag: "Chapter 6: Divide Whole Numbers",
       stats: [[math.best == null ? "—" : `${math.best}/8`, "best test"], ["⭐ " + math.stars, "stars"], [math.solved, "solved"]],
       pct: math.best == null ? 0 : math.best / 8, note: math.solved ? `${math.solved} problems solved — awesome!` : "New division problems every round, with the steps shown." },

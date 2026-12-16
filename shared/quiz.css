@@ -215,3 +215,37 @@ textarea:focus { border-color: var(--accent); }
   }
 }
 .river .traveler.flip { transform: translateY(-55%) scaleX(-1); }
+
+/* ---------- treasure moments ---------- */
+.treasure { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(12, 14, 34, .55); animation: tFade .2s ease-out; }
+.treasure-box { background: var(--card); color: var(--ink); border-radius: 22px; padding: 22px 26px 18px; text-align: center; width: min(340px, calc(100% - 40px)); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); animation: tPop .4s cubic-bezier(.2, 1.4, .4, 1); }
+.treasure-box h3 { margin: 4px 0 4px; font-size: 1.25rem; }
+.treasure-box p { margin: 0 0 14px; color: var(--muted); }
+.treasure.big .treasure-box h3 { font-size: 1.45rem; }
+.chest { position: relative; width: 130px; height: 120px; margin: 0 auto 6px; }
+.chest .base { position: absolute; bottom: 4px; left: 15px; width: 100px; height: 52px; background: #8a5a2b; border: 4px solid #4a2e14; border-radius: 6px; box-shadow: inset 0 0 0 5px #a8743c; z-index: 2; }
+.chest .base::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 10px; margin-left: -5px; background: #c9a13b; }
+.chest .base::after { content: ""; position: absolute; left: 50%; top: 4px; width: 14px; height: 16px; margin-left: -7px; background: #f4c542; border: 3px solid #4a2e14; border-radius: 3px; }
+.chest .lid { position: absolute; bottom: 52px; left: 15px; width: 100px; height: 30px; background: #9b6632; border: 4px solid #4a2e14; border-radius: 30px 30px 4px 4px; box-shadow: inset 0 0 0 5px #b07a40; transform-origin: 0 100%; z-index: 4; animation: tLid .45s .25s ease-out forwards; }
+.chest .loot { position: absolute; left: 50%; bottom: 40px; font-size: 44px; line-height: 1; z-index: 3; opacity: 0; transform: translate(-50%, 24px) scale(.3); animation: tLoot .7s .55s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+.chest .rays { position: absolute; left: 50%; bottom: 30px; width: 170px; height: 170px; margin-left: -85px; border-radius: 50%; z-index: 1; opacity: 0;
+  background: repeating-conic-gradient(rgba(255, 210, 80, .6) 0 10deg, transparent 10deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%); mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: tRays 3s .5s linear forwards; }
+.chest .spark { position: absolute; left: 50%; bottom: 70px; color: #f4c542; font-size: 16px; z-index: 5; opacity: 0; animation: tSpark .9s .7s ease-out forwards; }
+.chest .s0 { --x: -60px; --y: -30px; } .chest .s1 { --x: 58px; --y: -36px; } .chest .s2 { --x: -40px; --y: -62px; }
+.chest .s3 { --x: 42px; --y: -66px; } .chest .s4 { --x: -70px; --y: 4px; } .chest .s5 { --x: 70px; --y: 0; }
+.loot-row { font-weight: 800; letter-spacing: .04em; }
+@keyframes tFade { from { opacity: 0; } }
+@keyframes tPop { from { opacity: 0; transform: scale(.7); } }
+@keyframes tLid { to { transform: rotate(-38deg) translate(-4px, -10px); } }
+@keyframes tLoot { to { opacity: 1; transform: translate(-50%, -52px) scale(1); } }
+@keyframes tRays { 15% { opacity: 1; } to { opacity: .85; transform: rotate(90deg); } }
+@keyframes tSpark { 30% { opacity: 1; } to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.3); } }
+@media (prefers-reduced-motion: reduce) {
+  .treasure, .treasure-box, .chest .rays, .chest .spark { animation: none; }
+  .chest .lid { animation: none; transform: rotate(-38deg) translate(-4px, -10px); }
+  .chest .loot { animation: none; opacity: 1; transform: translate(-50%, -52px); }
+  .chest .rays { opacity: .8; }
+}
+@media print { .treasure { display: none; } }

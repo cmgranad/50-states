@@ -63,36 +63,23 @@ const MEANING = TERMS.map((t, i) => ({ id: "mean" + i, type: "mc", kind: "What d
 const WHICH = TERMS.map((t, i) => ({ id: "word" + i, type: "mc", kind: "Which word?", ask: "Which word means…",
   q: cap(t.def) + ".", ...choices(t.word, WORDS), why: `${t.word}: ${t.def}.` }));
 
-const SENTENCE = TERMS.flatMap((t, i) => t.sentences.map((s, j) => ({ id: `sent${i}-${j}`, type: "mc", kind: "Use it in a sentence",
-  ask: "Which word fits in the blank?", q: s.replace("___", "______"), ...choices(t.word, WORDS),
-  why: `${s.replace("___", t.word)} (${t.word}: ${t.def}.)` })));
-
 const SPELL = TERMS.map((t, i) => ({ id: "spell" + i, type: "fill", kind: "Spell it", ask: "Which word means…", prompt: cap(t.def) + ".",
   a: t.word, bank: "words", why: `${t.word}: ${t.def}.` }));
-
-const WRITE = TERMS.map((t, i) => ({ id: "write" + i, type: "study", num: "Write a sentence", q: `Use “${t.word}” in a sentence.`,
-  placeholder: `Write a sentence that uses the word ${t.word}…`,
-  answer: t.sentences[0].replace("___", t.word), modelLabel: "Here's one example:",
-  ideas: [{ label: `You used the word “${t.word}”`, keys: [t.word.toLowerCase()] },
-          { label: `Your sentence shows it means: ${t.def}`, keys: t.clues }] }));
 
 window.GAME = {
   key: "sci",
   quizDate: "2026-12-16",
   traveler: "🚀", flipTraveler: false, goal: "🌟",
-  lead: "Pick a deck to practice. The quiz is multiple choice, so start with the first three!",
+  lead: "The quiz is multiple choice: match each word to its meaning. Start with the first two decks!",
   decks: [
     { id: "meaning", name: "What Does It Mean?", icon: "🔭", desc: "See the word, pick the meaning.", items: MEANING },
     { id: "which", name: "Which Word?", icon: "🧭", desc: "Read the meaning, pick the word.", items: WHICH },
-    { id: "sentence", name: "Use It in a Sentence", icon: "💬", desc: "Pick the word that fits the sentence.", items: SENTENCE },
     { id: "spell", name: "Spell It", icon: "✏️", desc: "Type the word that matches. Word bank included!", items: SPELL },
-    { id: "write", name: "Write a Sentence", icon: "📝", desc: "Write your own sentence, then check it.", items: WRITE },
   ],
   banks: { words: [...WORDS].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })) },
-  test: { counts: { meaning: 5, which: 5, sentence: 5 }, shuffle: true,
-    intro: "All multiple choice, just like the real quiz.",
-    tip: "The real quiz also asks you to use words in a sentence. Try the “Write a Sentence” deck in Practice!" },
-  sheetLead: "All 11 words with their meanings and an example sentence.",
+  test: { counts: { meaning: 8, which: 7 }, shuffle: true,
+    intro: "All multiple choice, matching words and meanings, just like the real quiz." },
+  sheetLead: "All 11 words and their meanings. The examples are just to help you remember. They won't be on the quiz.",
   sheet(view, el) {
     const sec = el("section", { class: "card sheet" }, view);
     el("h2", { text: "Science Vocab Quiz #3" }, sec);
